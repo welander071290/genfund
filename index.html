@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Genfund">
+<meta name="theme-color" content="#f5f1ea">
+<title>Genfund – genbrug & upcycling</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{
+  --bg:#f5f1ea;--card:#fff;--ink:#2f2a26;--mute:#8a7f72;--line:#e6dfd4;
+  --pri:#5b7f6a;--pri2:#e3ece5;--warm:#c46d4a;--good:#3f8f5a;--bad:#c0473b;
+  --r:14px;--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{overscroll-behavior-y:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,select,textarea{font:inherit;font-size:16px;color:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;-webkit-appearance:none;appearance:none;min-height:44px}
+input[type=date]{display:block}
+select{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238a7f72' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 12px center;padding-right:30px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--pri);outline-offset:-1px;border-color:transparent}
+textarea{min-height:80px;resize:vertical}
+label{display:block;font-size:13px;color:var(--mute);margin:0 0 4px 2px}
+h2{font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin:22px 4px 8px;font-weight:600}
+.muted{color:var(--mute)}.good{color:var(--good)}.bad{color:var(--bad)}.small{font-size:13px}
+.hidden{display:none!important}
+
+/* Top og faner */
+header{position:sticky;top:0;z-index:5;background:rgba(245,241,234,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:calc(var(--st) + 10px) 16px 8px;display:flex;align-items:center;gap:8px}
+header h1{font-size:28px;margin:0;flex:1;letter-spacing:-.02em}
+main{padding:0 12px calc(110px + var(--sb))}
+nav#tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:var(--sb)}
+nav#tabs button{flex:1;padding:8px 0 6px;display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mute);gap:2px}
+nav#tabs button span{font-size:22px;line-height:1;filter:grayscale(1);opacity:.6}
+nav#tabs button.on{color:var(--pri);font-weight:600}
+nav#tabs button.on span{filter:none;opacity:1}
+#fab{position:fixed;right:18px;bottom:calc(74px + var(--sb));z-index:6;width:58px;height:58px;border-radius:50%;background:var(--pri);color:#fff;font-size:32px;line-height:1;box-shadow:0 6px 18px rgba(60,80,65,.35)}
+
+/* Kort og lister */
+.card{background:var(--card);border-radius:var(--r);padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:2px 2px 8px}
+#catSel{margin-bottom:10px}
+#catSel.on{border-color:var(--pri);color:var(--pri);font-weight:600}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:7px 12px;border-radius:20px;background:#fff;border:1px solid var(--line);font-size:14px;white-space:nowrap}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.chip b{font-weight:600;opacity:.7;margin-left:4px}
+.searchrow{display:flex;gap:8px;margin-bottom:8px}
+.searchrow input{flex:1 1 auto}.searchrow select{width:auto;flex:0 0 auto}
+.strip{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 12px}
+.strip .card{padding:10px 12px;min-width:0}
+.strip .v{font-size:18px;font-weight:600;white-space:nowrap}.strip .k{font-size:12px;color:var(--mute);white-space:nowrap}
+.item{display:flex;gap:12px;align-items:center;background:#fff;border-radius:var(--r);padding:10px;margin-bottom:8px;width:100%;text-align:left}
+.thumb{width:64px;height:64px;border-radius:10px;flex:0 0 auto;background:var(--pri2) center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:30px}
+.item .mid{flex:1 1 auto;min-width:0}
+.item .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .sub{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.item .money{font-size:13px;margin-top:3px}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 7px;border-radius:10px;color:#fff;vertical-align:1px}
+.empty{text-align:center;padding:50px 20px;color:var(--mute)}
+.empty div{font-size:48px;margin-bottom:8px}
+
+/* Økonomi */
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi .k{font-size:12px;color:var(--mute)}.kpi .v{font-size:21px;font-weight:650;margin-top:2px;letter-spacing:-.01em}.kpi .s{font-size:12px;color:var(--mute);margin-top:2px}
+.kpi.big{grid-column:1/-1}.kpi.big .v{font-size:30px}
+.bar{height:10px;border-radius:5px;background:var(--pri2);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--pri);border-radius:5px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+td:first-child{white-space:normal}
+th{font-size:12px;color:var(--mute);font-weight:500}
+td:first-child,th:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+.chart svg{display:block;width:100%;height:auto}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mute);margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.tip{background:#fff8e8;border:1px solid #f0dfb4;border-radius:var(--r);padding:12px 14px;font-size:14px;margin-top:8px}
+
+/* Fuldskærmsside (rediger genstand) */
+.page{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;transform:translateY(100%);transition:transform .28s ease,visibility .28s;visibility:hidden}
+.page.open{transform:none;visibility:visible}
+.page .bar2{display:flex;align-items:center;padding:calc(var(--st) + 8px) 8px 8px;background:var(--bg);border-bottom:1px solid var(--line)}
+.page .bar2 b{flex:1 1 auto;text-align:center;font-size:17px}
+.page .bar2 button{padding:8px 12px;color:var(--pri);font-size:17px;min-width:90px}
+.page .bar2 button.save{font-weight:700;text-align:right}
+.page .body{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 12px calc(40px + var(--sb))}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.field{margin-top:10px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{padding:8px 11px;border-radius:20px;border:1px solid var(--line);background:#fff;font-size:14px}
+.seg button.on{color:#fff;border-color:transparent}
+.photos{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.photos .ph{width:92px;height:92px;flex:0 0 auto;border-radius:12px;background:#ddd center/cover;position:relative}
+.photos .ph.main::after{content:"Forside";position:absolute;left:4px;bottom:4px;font-size:10px;background:rgba(0,0,0,.55);color:#fff;padding:1px 5px;border-radius:6px}
+.photos .add{width:92px;height:92px;flex:0 0 auto;border-radius:12px;border:2px dashed #c9bfb1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--mute);font-size:13px;gap:2px}
+.photos .add span{font-size:26px}
+.costrow{display:grid;grid-template-columns:minmax(0,1fr) 84px 34px;gap:6px;margin-top:8px;align-items:center}
+.costrow input.dt{grid-column:1/3;min-height:36px;padding:6px 10px;font-size:14px;color:var(--mute)}
+.costrow button{width:34px;height:34px;border-radius:50%;background:#f1e7e1;color:var(--bad);font-size:18px}
+.costrow+.costrow{border-top:1px dashed var(--line);padding-top:8px}
+.linkbtn{color:var(--pri);font-weight:600;padding:8px 2px;font-size:15px}
+.calc{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:14px}
+.calc div:nth-child(even){text-align:right;font-weight:600}
+.calc .tot{border-top:1px solid var(--line);padding-top:6px}
+.sugg{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.sugg button{font-size:13px;padding:6px 10px;border-radius:16px;background:var(--pri2);color:var(--pri);font-weight:600}
+.btn{display:block;width:100%;padding:13px;border-radius:12px;background:#fff;font-weight:600;text-align:center;margin-top:8px}
+.btn.pri{background:var(--pri);color:#fff}.btn.danger{color:var(--bad)}
+.btnrow{display:flex;gap:8px}.btnrow .btn{flex:1 1 0}
+
+/* Dialog, billede, toast */
+.modal{position:fixed;inset:0;z-index:30;background:rgba(30,25,20,.45);display:flex;align-items:flex-end;justify-content:center;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+.modal.open{opacity:1;visibility:visible}
+.modal .sheet{background:var(--bg);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + var(--sb));max-height:90vh;overflow-y:auto}
+.modal .sheet h3{margin:0 0 6px;font-size:19px}
+#viewer{position:fixed;inset:0;z-index:40;background:#000;display:flex;flex-direction:column;padding-top:var(--st)}
+#viewer img{flex:1 1 auto;min-height:0;object-fit:contain;width:100%}
+#viewer .vb{display:flex;gap:8px;padding:12px 12px calc(12px + var(--sb))}
+#viewer .vb button{flex:1 1 0;padding:12px;border-radius:12px;background:#222;color:#fff;font-size:14px}
+#toast{position:fixed;left:50%;bottom:calc(140px + var(--sb));transform:translateX(-50%);background:rgba(40,35,30,.92);color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:50;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%;text-align:center}
+#toast.on{opacity:1}
+#updBtn{display:none;position:fixed;top:calc(var(--st) + 8px);left:50%;transform:translateX(-50%);z-index:60;background:var(--pri);color:#fff;padding:10px 16px;border-radius:20px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.2);white-space:nowrap}
+@media (min-width:700px){main{max-width:720px;margin:0 auto}.kpis{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><h1 id="title">Lager</h1></header>
+
+<main>
+  <!-- Lager -->
+  <section id="v-items" class="view">
+    <div class="strip" id="itemStrip"></div>
+    <div class="searchrow">
+      <input id="q" type="search" placeholder="Søg navn, nr., noter…">
+      <select id="sort" aria-label="Sortering">
+        <option value="new">Nyeste</option>
+        <option value="old">Ældste</option>
+        <option value="name">Navn</option>
+        <option value="profit">Fortjeneste</option>
+        <option value="age">Længst på lager</option>
+      </select>
+    </div>
+    <div class="chips" id="statusChips"></div>
+    <select id="catSel" aria-label="Kategori"></select>
+    <div id="list"></div>
+  </section>
+
+  <!-- Økonomi -->
+  <section id="v-eco" class="view hidden">
+    <div class="chips" id="periodChips"></div>
+    <div id="eco"></div>
+  </section>
+
+  <!-- Udgifter -->
+  <section id="v-exp" class="view hidden">
+    <p class="muted small" style="margin:0 4px 10px">Udgifter der ikke hører til én bestemt genstand – fx værktøj, maling på lager, standleje, kørsel og annoncer.</p>
+    <div id="expList"></div>
+  </section>
+
+  <!-- Mere -->
+  <section id="v-more" class="view hidden">
+    <h2>Økonomi</h2>
+    <div class="card">
+      <div class="grid2">
+        <div><label>Startbudget (kr)</label><input id="sBudget" inputmode="decimal"></div>
+        <div><label>Startdato</label><input id="sStart" type="date"></div>
+        <div><label>Månedsmål, overskud (kr)</label><input id="sGoal" inputmode="decimal"></div>
+        <div><label>Ønsket avance (%)</label><input id="sMargin" inputmode="decimal"></div>
+        <div><label>Omsætningsgrænse (kr)</label><input id="sVat" inputmode="decimal"></div>
+        <div><label>"Gammel vare" efter (dage)</label><input id="sOld" inputmode="numeric"></div>
+      </div>
+      <p class="small muted" style="margin:10px 2px 0">Startbudgettet er de penge, der er sat af til at komme i gang. Kassebeholdning = startbudget − alt købt og brugt + alt solgt.</p>
+      <button class="btn pri" id="saveSettings">Gem</button>
+    </div>
+
+    <h2>Lister</h2>
+    <div class="card">
+      <div><label>Kategorier (én pr. linje)</label><textarea id="sCats" rows="5"></textarea></div>
+      <div class="field"><label>Salgskanaler</label><textarea id="sChannels" rows="5"></textarea></div>
+      <div class="field"><label>Indkøbssteder</label><textarea id="sSources" rows="5"></textarea></div>
+      <div class="field"><label>Udgiftstyper</label><textarea id="sExpCats" rows="5"></textarea></div>
+      <button class="btn pri" id="saveLists">Gem lister</button>
+    </div>
+
+    <h2>Sikkerhedskopi</h2>
+    <div class="card">
+      <p class="small muted" style="margin:0 0 6px">Alt gemmes kun på denne telefon. Tag en sikkerhedskopi jævnligt – fx til iCloud Drev eller send den til dig selv.</p>
+      <div class="small" id="lastBackup"></div>
+      <button class="btn pri" id="exportJson">💾 Gem sikkerhedskopi (med billeder)</button>
+      <button class="btn" id="importJson">📂 Indlæs sikkerhedskopi</button>
+      <button class="btn" id="exportCsv">📊 Regneark (CSV) til regnskab</button>
+      <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+      <div class="small muted" id="storageInfo" style="margin-top:8px"></div>
+    </div>
+
+    <h2>Test</h2>
+    <div class="card">
+      <button class="btn" id="demoBtn" style="margin-top:0">🧪 Indlæs eksempeldata</button>
+      <button class="btn danger" id="resetBtn">Slet alle data</button>
+    </div>
+    <p class="small muted" style="text-align:center;margin-top:18px">Genfund · version <span id="ver"></span></p>
+  </section>
+</main>
+
+<button id="fab" aria-label="Tilføj">+</button>
+<nav id="tabs">
+  <button data-v="items" class="on"><span>🏷️</span>Lager</button>
+  <button data-v="eco"><span>📊</span>Økonomi</button>
+  <button data-v="exp"><span>🧾</span>Udgifter</button>
+  <button data-v="more"><span>⚙️</span>Mere</button>
+</nav>
+
+<!-- Rediger genstand -->
+<div class="page" id="editor">
+  <div class="bar2"><button id="edCancel" style="text-align:left">Annuller</button><b id="edTitle">Ny genstand</b><button id="edSave" class="save">Gem</button></div>
+  <div class="body" id="edBody"></div>
+</div>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div id="viewer" class="hidden"><img id="vImg" alt=""><div class="vb"><button id="vMain">⭐ Forside</button><button id="vDel">🗑 Slet</button><button id="vClose">Luk</button></div></div>
+<input type="file" id="photoInput" accept="image/*" multiple class="hidden">
+<div id="toast"></div>
+<button id="updBtn">✨ Ny version klar – tryk for at opdatere</button>
+
+<script>
+'use strict';
+const VERSION='1.0';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+// Tåler både "1.250", "1250,50" og "1250.5"
+const num=v=>{if(v==null||v==='')return 0;if(typeof v==='number')return v;const n=parseFloat(String(v).replace(/\s|kr\.?/gi,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));return isFinite(n)?n:0};
+const krF=new Intl.NumberFormat('da-DK',{maximumFractionDigits:0});
+const kr=n=>krF.format(Math.round(num(n)))+' kr';
+const pct=n=>isFinite(n)?Math.round(n)+' %':'–';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=d=>{d=new Date(d);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const today=()=>iso(new Date());
+const days=(a,b)=>Math.max(0,Math.round((new Date(b)-new Date(a))/864e5));
+const MONTHS=['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
+const ym=d=>(d||'').slice(0,7);
+const ymLabel=k=>MONTHS[+k.slice(5,7)-1]+' '+k.slice(0,4);
+const dkDate=d=>d?new Date(d+'T12:00').toLocaleDateString('da-DK',{day:'numeric',month:'short',year:'numeric'}):'';
+
+/* ---------- Lager (IndexedDB – billeder er for store til localStorage) ---------- */
+const DB={
+  db:null,
+  open(){return new Promise((res,rej)=>{const r=indexedDB.open('genfund',1);
+    r.onupgradeneeded=()=>{const d=r.result;['items','photos','expenses'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id'})})};
+    r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)})},
+  run(store,mode,fn){return new Promise((res,rej)=>{const t=this.db.transaction(store,mode),r=fn(t.objectStore(store));
+    t.oncomplete=()=>res(r?r.result:undefined);t.onerror=t.onabort=()=>rej(t.error)})},
+  all(s){return this.run(s,'readonly',o=>o.getAll())},
+  get(s,id){return this.run(s,'readonly',o=>o.get(id))},
+  put(s,v){return this.run(s,'readwrite',o=>o.put(v))},
+  del(s,id){return this.run(s,'readwrite',o=>o.delete(id))},
+  clear(s){return this.run(s,'readwrite',o=>o.clear())}
+};
+
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const DEF={
+  startBudget:0,startDate:today(),monthlyGoal:0,targetMargin:60,vatLimit:50000,oldDays:60,nextNo:1,lastBackup:null,
+  categories:['Møbler','Lamper','Keramik & glas','Tekstiler','Tøj & tasker','Dekoration','Køkken','Børn & legetøj','Kunst & billeder','Andet'],
+  channels:['DBA','Facebook Marketplace','Tise','Vinted','Instagram','Loppemarked','Kræmmermarked','Butik / kommission','Venner & familie','Andet'],
+  sources:['Genbrugsbutik','Loppemarked','DBA','Facebook','Auktion','Dødsbo','Storskrald / fundet','Gave','Andet'],
+  expCats:['Maling & materialer','Værktøj','Transport','Standleje','Annoncer & gebyrer','Emballage & fragt','Andet']
+};
+let S=Object.assign({},DEF,LS.get('genfund.settings',{}));
+const saveS=()=>LS.set('genfund.settings',S);
+
+const STATUS={
+  lager:{t:'Købt',c:'#8a7f72'},
+  istand:{t:'Istandsættes',c:'#c98a2b'},
+  salg:{t:'Til salg',c:'#3d7ea6'},
+  reserveret:{t:'Reserveret',c:'#8a5fb0'},
+  solgt:{t:'Solgt',c:'#3f8f5a'}
+};
+const CAT_ICON={'Møbler':'🪑','Lamper':'💡','Keramik & glas':'🏺','Tekstiler':'🧵','Tøj & tasker':'👜','Dekoration':'🕯️','Køkken':'🍽️','Børn & legetøj':'🧸','Kunst & billeder':'🖼️'};
+const icon=c=>CAT_ICON[c]||'📦';
+
+let items=[],expenses=[];
+
+/* ---------- Beregninger ---------- */
+const costSum=i=>(i.costs||[]).reduce((a,c)=>a+num(c.amount),0);
+const totalCost=i=>num(i.buyPrice)+costSum(i);
+const netSale=i=>num(i.soldPrice)-num(i.fees);
+const isSold=i=>i.status==='solgt';
+const profit=i=>(isSold(i)?netSale(i):num(i.askPrice))-totalCost(i);
+const ageDays=i=>days(i.boughtDate||today(),isSold(i)?(i.soldDate||today()):today());
+
+/* Alle pengebevægelser: negative = ud, positive = ind */
+function cashEvents(){
+  const ev=[];
+  for(const i of items){
+    if(num(i.buyPrice))ev.push({d:i.boughtDate,a:-num(i.buyPrice),k:'buy'});
+    for(const c of i.costs||[])if(num(c.amount))ev.push({d:c.date||i.boughtDate,a:-num(c.amount),k:'cost'});
+    if(isSold(i))ev.push({d:i.soldDate,a:netSale(i),k:'sale'});
+  }
+  for(const e of expenses)ev.push({d:e.date,a:-num(e.amount),k:'exp'});
+  return ev.filter(e=>e.d);
+}
+const cashBalance=()=>num(S.startBudget)+cashEvents().reduce((a,e)=>a+e.a,0);
+
+/* ---------- Visninger ---------- */
+let view='items',filter='aktive',catFilter='',period='year';
+const TITLES={items:'Lager',eco:'Økonomi',exp:'Udgifter',more:'Mere'};
+function show(v){
+  view=v;$$('.view').forEach(s=>s.classList.toggle('hidden',s.id!=='v-'+v));
+  $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  $('#title').textContent=TITLES[v];
+  $('#fab').classList.toggle('hidden',!(v==='items'||v==='exp'));
+  scrollTo(0,0);render();
+}
+function render(){({items:renderItems,eco:renderEco,exp:renderExp,more:renderMore})[view]()}
+$$('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+$('#fab').onclick=()=>view==='exp'?editExpense():openEditor();
+
+/* ---------- Lagerliste ---------- */
+const FILTERS={
+  aktive:{t:'Aktive',f:i=>!isSold(i)},
+  alle:{t:'Alle',f:()=>true},
+  ...Object.fromEntries(Object.entries(STATUS).map(([k,v])=>[k,{t:v.t,f:i=>i.status===k}])),
+  gamle:{t:'⏳ Står længe',f:i=>!isSold(i)&&ageDays(i)>=S.oldDays}
+};
+function renderItems(){
+  const active=items.filter(i=>!isSold(i));
+  $('#itemStrip').innerHTML=[
+    ['Kassebeholdning',kr(cashBalance())],
+    ['På lager',active.length+' stk'],
+    ['Bundet i lager',kr(active.reduce((a,i)=>a+totalCost(i),0))],
+    ['Forventet salg',kr(active.reduce((a,i)=>a+num(i.askPrice),0))]
+  ].map(([k,v])=>`<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+
+  $('#statusChips').innerHTML=Object.entries(FILTERS).map(([k,v])=>{const n=items.filter(v.f).length;
+    return (k==='gamle'&&!n)?'':`<button class="chip${filter===k?' on':''}" data-f="${k}">${v.t}<b>${n}</b></button>`}).join('');
+  $$('#statusChips .chip').forEach(b=>b.onclick=()=>{filter=b.dataset.f;renderItems()});
+  const cats=[...new Set(items.map(i=>i.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'da'));
+  if(catFilter&&!cats.includes(catFilter))catFilter='';
+  const cs=$('#catSel');
+  cs.classList.toggle('hidden',cats.length<2);cs.classList.toggle('on',!!catFilter);
+  cs.innerHTML=`<option value="">Alle kategorier</option>`+cats.map(c=>{const n=items.filter(FILTERS[filter].f).filter(i=>i.category===c).length;
+    return `<option value="${esc(c)}"${catFilter===c?' selected':''}>${icon(c)} ${esc(c)} (${n})</option>`}).join('');
+  cs.onchange=()=>{catFilter=cs.value;renderItems()};
+
+  const q=$('#q').value.trim().toLowerCase();
+  let list=items.filter((FILTERS[filter]||FILTERS.alle).f).filter(i=>!catFilter||i.category===catFilter);
+  if(q)list=list.filter(i=>[i.name,'#'+i.no,i.category,i.notes,i.source,i.channel,i.location].join(' ').toLowerCase().includes(q));
+  const by={new:(a,b)=>(b.boughtDate||'').localeCompare(a.boughtDate||'')||b.no-a.no,old:(a,b)=>(a.boughtDate||'').localeCompare(b.boughtDate||'')||a.no-b.no,
+    name:(a,b)=>a.name.localeCompare(b.name,'da'),profit:(a,b)=>profit(b)-profit(a),age:(a,b)=>ageDays(b)-ageDays(a)};
+  list.sort(by[$('#sort').value]);
+
+  if(!items.length){$('#list').innerHTML=`<div class="empty"><div>🪴</div>Ingen genstande endnu.<br>Tryk <b>+</b> for at tilføje den første – eller indlæs eksempeldata under <b>Mere</b>.</div>`;return}
+  if(!list.length){$('#list').innerHTML=`<div class="empty"><div>🔍</div>Intet matcher.</div>`;return}
+  $('#list').innerHTML=list.map(i=>{
+    const st=STATUS[i.status],p=profit(i),cost=totalCost(i),sign=p>=0?'+':'';
+    const money=isSold(i)
+      ?`Solgt ${kr(i.soldPrice)} · <span class="${p>=0?'good':'bad'}">${sign}${kr(p)}</span>`
+      :`Kost ${kr(cost)}${num(i.askPrice)?` · Pris ${kr(i.askPrice)} · <span class="${p>=0?'good':'bad'}">${sign}${kr(p)}</span>`:''}`;
+    const age=!isSold(i)&&ageDays(i)>=S.oldDays?` · <span class="bad">${ageDays(i)} dage</span>`:'';
+    const th=i.photos[0]?.thumb;
+    return `<button class="item" data-id="${i.id}"><div class="thumb" style="${th?`background-image:url(${th})`:''}">${th?'':icon(i.category)}</div>
+      <div class="mid"><div class="nm">${esc(i.name)}</div>
+      <div class="sub"><span class="badge" style="background:${st.c}">${st.t}</span> #${esc(i.no)}${i.category?' · '+esc(i.category):''}${age}</div>
+      <div class="money">${money}</div></div></button>`}).join('');
+  $$('#list .item').forEach(b=>b.onclick=()=>openEditor(items.find(i=>i.id===b.dataset.id)));
+}
+$('#q').oninput=renderItems;$('#sort').onchange=renderItems;
+
+/* ---------- Rediger genstand ---------- */
+let draft=null,pendingPhotos={},removedPhotos=[];
+const opts=(list,sel)=>{const l=[...list];if(sel&&!l.includes(sel))l.push(sel);return '<option value="">– vælg –</option>'+l.map(o=>`<option${o===sel?' selected':''}>${esc(o)}</option>`).join('')};
+
+function openEditor(item){
+  const isNew=!item;
+  draft=item?structuredClone(item):{id:uid(),no:S.nextNo,name:'',category:'',status:'lager',boughtDate:today(),source:'',buyPrice:'',costs:[],hours:'',askPrice:'',minPrice:'',soldPrice:'',soldDate:'',channel:'',fees:'',location:'',size:'',notes:'',photos:[],created:new Date().toISOString()};
+  draft._new=isNew;pendingPhotos={};removedPhotos=[];
+  $('#edTitle').textContent=isNew?'Ny genstand':'#'+draft.no;
+  drawEditor();$('#editor').classList.add('open');$('#edBody').scrollTop=0;
+}
+function drawEditor(){
+  const d=draft;
+  $('#edBody').innerHTML=`
+  <h2>Billeder</h2>
+  <div class="photos" id="edPhotos"></div>
+
+  <h2>Genstand</h2>
+  <div class="card">
+    <label>Navn</label><input id="f_name" value="${esc(d.name)}" placeholder="Fx teaktræs-kommode" autocomplete="off">
+    <div class="grid2 field">
+      <div><label>Kategori</label><select id="f_category">${opts(S.categories,d.category)}</select></div>
+      <div><label>Nr. (til prisskilt)</label><input id="f_no" inputmode="numeric" value="${esc(d.no)}"></div>
+    </div>
+    <div class="field"><label>Status</label><div class="seg" id="f_status">${Object.entries(STATUS).map(([k,v])=>`<button data-s="${k}" class="${d.status===k?'on':''}" style="${d.status===k?'background:'+v.c:''}">${v.t}</button>`).join('')}</div></div>
+    <div class="grid2 field">
+      <div><label>Mål / størrelse</label><input id="f_size" value="${esc(d.size)}" placeholder="B × D × H"></div>
+      <div><label>Opbevares hvor</label><input id="f_location" value="${esc(d.location)}" placeholder="Fx garagen"></div>
+    </div>
+  </div>
+
+  <h2>Køb</h2>
+  <div class="card">
+    <div class="grid2">
+      <div><label>Købspris (kr)</label><input id="f_buyPrice" inputmode="decimal" value="${esc(d.buyPrice)}"></div>
+      <div><label>Købsdato</label><input id="f_boughtDate" type="date" value="${esc(d.boughtDate)}"></div>
+    </div>
+    <div class="field"><label>Købt hvor</label><select id="f_source">${opts(S.sources,d.source)}</select></div>
+  </div>
+
+  <h2>Istandsættelse</h2>
+  <div class="card">
+    <label>Omkostninger (maling, beslag, stof, reparation …)</label>
+    <div id="costRows"></div>
+    <button class="linkbtn" id="addCost">+ Tilføj omkostning</button>
+    <div class="field"><label>Timer brugt</label><input id="f_hours" inputmode="decimal" value="${esc(d.hours)}" placeholder="Bruges til at beregne timeløn"></div>
+  </div>
+
+  <h2>Salg</h2>
+  <div class="card">
+    <div class="grid2">
+      <div><label>Udbudspris (kr)</label><input id="f_askPrice" inputmode="decimal" value="${esc(d.askPrice)}"></div>
+      <div><label>Laveste pris (kr)</label><input id="f_minPrice" inputmode="decimal" value="${esc(d.minPrice)}" placeholder="Ved forhandling"></div>
+    </div>
+    <div class="sugg" id="sugg"></div>
+    <div id="soldBox" class="${isSold(d)?'':'hidden'}">
+      <div class="grid2 field">
+        <div><label>Solgt for (kr)</label><input id="f_soldPrice" inputmode="decimal" value="${esc(d.soldPrice)}"></div>
+        <div><label>Salgsdato</label><input id="f_soldDate" type="date" value="${esc(d.soldDate)}"></div>
+        <div><label>Solgt via</label><select id="f_channel">${opts(S.channels,d.channel)}</select></div>
+        <div><label>Gebyr / fragt (kr)</label><input id="f_fees" inputmode="decimal" value="${esc(d.fees)}"></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Regnestykke</h2>
+  <div class="card"><div class="calc" id="calc"></div></div>
+
+  <h2>Noter og annoncetekst</h2>
+  <div class="card"><textarea id="f_notes" rows="4" placeholder="Stand, historie, hvad der er lavet, beskrivelse til annoncen …">${esc(d.notes)}</textarea></div>
+
+  <button class="btn pri" id="edShare" style="margin-top:18px">📣 Del som annonce</button>
+  ${d._new?'':`<div class="btnrow"><button class="btn" id="edDup">Kopiér</button><button class="btn danger" id="edDel">Slet</button></div>`}
+  `;
+  drawPhotos();drawCosts();updateCalc();
+  $('#f_status').onclick=e=>{const b=e.target.closest('button');if(!b)return;collect();setStatus(b.dataset.s)};
+  $('#addCost').onclick=()=>{collect();draft.costs.push({id:uid(),text:'',amount:'',date:today()});drawCosts();$('#costRows .costrow:last-child input')?.focus()};
+  $('#edBody').oninput=()=>{collect();updateCalc()};
+  $('#edShare').onclick=()=>{collect();shareItem(draft)};
+  if(!d._new){$('#edDup').onclick=duplicateItem;$('#edDel').onclick=deleteItem}
+}
+function setStatus(s){
+  const d=draft;
+  if(s==='solgt'&&!isSold(d)){if(!num(d.soldPrice))d.soldPrice=d.askPrice||'';if(!d.soldDate)d.soldDate=today()}
+  if(s==='salg'&&!d.listedDate)d.listedDate=today();
+  d.status=s;
+  $$('#f_status button').forEach(b=>{const on=b.dataset.s===s;b.classList.toggle('on',on);b.style.background=on?STATUS[b.dataset.s].c:''});
+  $('#soldBox').classList.toggle('hidden',s!=='solgt');
+  if(s==='solgt'){$('#f_soldPrice').value=d.soldPrice;$('#f_soldDate').value=d.soldDate}
+  updateCalc();
+}
+const FIELDS=['name','category','no','size','location','buyPrice','boughtDate','source','hours','askPrice','minPrice','soldPrice','soldDate','channel','fees','notes'];
+function collect(){
+  for(const f of FIELDS){const el=$('#f_'+f);if(el)draft[f]=el.value}
+  draft.costs=$$('#costRows .costrow').map(r=>{const [t,a,dt]=r.querySelectorAll('input');return{id:r.dataset.id,text:t.value,amount:a.value,date:dt.value}});
+}
+function drawCosts(){
+  $('#costRows').innerHTML=draft.costs.map(c=>`<div class="costrow" data-id="${c.id}"><input value="${esc(c.text)}" placeholder="Hvad"><input inputmode="decimal" value="${esc(c.amount)}" placeholder="kr"><button aria-label="Fjern">×</button><input class="dt" type="date" value="${esc(c.date||'')}"></div>`).join('');
+  $$('#costRows .costrow button').forEach(b=>b.onclick=()=>{collect();draft.costs=draft.costs.filter(c=>c.id!==b.parentNode.dataset.id);drawCosts();updateCalc()});
+}
+function updateCalc(){
+  const d=draft,cost=totalCost(d),sold=isSold(d),price=sold?netSale(d):num(d.askPrice),p=price-cost,h=num(d.hours);
+  const rows=[['Købspris',kr(d.buyPrice)],['Istandsættelse',kr(costSum(d))],['<b>Samlet kostpris</b>',kr(cost)]];
+  if(sold)rows.push(['Solgt for',kr(d.soldPrice)],['Gebyr / fragt','−'+kr(d.fees)]);
+  else rows.push(['Udbudspris',num(d.askPrice)?kr(d.askPrice):'–']);
+  if(price){
+    rows.push([`<b>${sold?'Fortjeneste':'Forventet fortjeneste'}</b>`,`<span class="${p>=0?'good':'bad'}">${p>=0?'+':''}${kr(p)}</span>`]);
+    rows.push(['Avance (af salgspris)',pct(p/price*100)]);
+    if(cost)rows.push(['Afkast på investering',pct(p/cost*100)]);
+    if(h)rows.push(['Timeløn',kr(p/h)+' / time']);
+  }
+  rows.push([sold?'Dage før salg':'Dage på lager',ageDays(d)+' dage']);
+  $('#calc').innerHTML=rows.map(([a,b],n)=>`<div class="${n===2?'tot':''}">${a}</div><div class="${n===2?'tot':''}">${b}</div>`).join('');
+  const m=Math.min(95,num(S.targetMargin))/100,rnd=v=>v<100?Math.ceil(v/5)*5:Math.ceil(v/25)*25;
+  $('#sugg').innerHTML=cost&&!sold?[
+    [`${num(S.targetMargin)} % avance`,rnd(cost/(1-m))],['3 × kostpris',rnd(cost*3)],['Break-even',Math.ceil(cost)]
+  ].map(([t,v])=>`<button data-v="${v}">${t}: ${kr(v)}</button>`).join(''):'';
+  $$('#sugg button').forEach(b=>b.onclick=()=>{$('#f_askPrice').value=b.dataset.v;collect();updateCalc()});
+}
+
+/* Billeder: fuld udgave (maks. 1600 px) i IndexedDB, lille miniature direkte på genstanden */
+async function resize(file,max,q){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=url});
+    const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+    const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    return{blob:await new Promise(r=>c.toBlob(r,'image/jpeg',q)),data:c.toDataURL('image/jpeg',q)};
+  }finally{URL.revokeObjectURL(url)}
+}
+function drawPhotos(){
+  $('#edPhotos').innerHTML=draft.photos.map((p,n)=>`<div class="ph${n?'':' main'}" data-id="${p.id}" style="background-image:url(${p.thumb})"></div>`).join('')+
+    `<button class="add" id="addPhoto"><span>📷</span>Tilføj</button>`;
+  $('#addPhoto').onclick=()=>$('#photoInput').click();
+  $$('#edPhotos .ph').forEach(el=>el.onclick=()=>openViewer(el.dataset.id));
+}
+$('#photoInput').onchange=async e=>{
+  const files=[...e.target.files];e.target.value='';if(!files.length||!draft)return;
+  toast('Behandler billeder …');
+  for(const f of files){
+    try{const full=await resize(f,1600,.82),id=uid();
+      pendingPhotos[id]=full.blob;draft.photos.push({id,thumb:(await resize(full.blob,240,.75)).data});
+    }catch{toast('Kunne ikke læse et af billederne')}
+  }
+  drawPhotos();
+};
+let viewerId=null,viewerUrl=null;
+async function openViewer(id){
+  viewerId=id;const blob=pendingPhotos[id]||(await DB.get('photos',id))?.blob;
+  if(viewerUrl)URL.revokeObjectURL(viewerUrl);
+  viewerUrl=blob?URL.createObjectURL(blob):null;
+  $('#vImg').src=viewerUrl||draft.photos.find(p=>p.id===id)?.thumb||'';$('#viewer').classList.remove('hidden');
+}
+const closeViewer=()=>{$('#viewer').classList.add('hidden');$('#vImg').removeAttribute('src')};
+$('#vClose').onclick=closeViewer;
+$('#vMain').onclick=()=>{const i=draft.photos.findIndex(p=>p.id===viewerId);if(i>0)draft.photos.unshift(...draft.photos.splice(i,1));drawPhotos();closeViewer()};
+$('#vDel').onclick=()=>{if(!confirm('Slet billedet?'))return;draft.photos=draft.photos.filter(p=>p.id!==viewerId);
+  if(pendingPhotos[viewerId])delete pendingPhotos[viewerId];else removedPhotos.push(viewerId);drawPhotos();closeViewer()};
+
+/* Gem / annuller / slet */
+$('#edCancel').onclick=closeEditor;
+function closeEditor(){$('#editor').classList.remove('open');draft=null;pendingPhotos={};removedPhotos=[];document.activeElement?.blur()}
+$('#edSave').onclick=async()=>{
+  collect();const d=draft;
+  if(!d.name.trim()){toast('Giv genstanden et navn');$('#f_name').focus();return}
+  d.name=d.name.trim();d.no=parseInt(d.no)||S.nextNo;
+  if(isSold(d)&&!d.soldDate)d.soldDate=today();
+  if(!isSold(d)){d.soldPrice='';d.soldDate='';d.channel='';d.fees=''}
+  d.costs=d.costs.filter(c=>c.text.trim()||num(c.amount));
+  d.updated=new Date().toISOString();
+  try{
+    for(const [id,blob] of Object.entries(pendingPhotos))await DB.put('photos',{id,itemId:d.id,blob});
+    for(const id of removedPhotos)await DB.del('photos',id);
+    const wasNew=d._new;delete d._new;
+    await DB.put('items',d);
+    const ix=items.findIndex(i=>i.id===d.id);if(ix>=0)items[ix]=d;else items.push(d);
+    if(d.no>=S.nextNo){S.nextNo=d.no+1;saveS()}
+    closeEditor();render();toast(wasNew?'Tilføjet ✓':'Gemt ✓');
+  }catch(err){alert('Kunne ikke gemme: '+err)}
+};
+async function deleteItem(){
+  if(!confirm(`Slet "${draft.name}"? Det kan ikke fortrydes.`))return;
+  const orig=items.find(i=>i.id===draft.id);
+  for(const p of orig?.photos||[])await DB.del('photos',p.id);
+  await DB.del('items',draft.id);items=items.filter(i=>i.id!==draft.id);closeEditor();render();toast('Slettet');
+}
+async function duplicateItem(){
+  collect();const src=draft;
+  const copy={...structuredClone(src),id:uid(),no:S.nextNo,status:'lager',soldPrice:'',soldDate:'',channel:'',fees:'',listedDate:'',
+    created:new Date().toISOString(),boughtDate:today(),costs:src.costs.map(c=>({...c,id:uid()})),photos:[]};
+  for(const p of src.photos){const blob=pendingPhotos[p.id]||(await DB.get('photos',p.id))?.blob;if(!blob)continue;const id=uid();await DB.put('photos',{id,itemId:copy.id,blob});copy.photos.push({id,thumb:p.thumb})}
+  delete copy._new;S.nextNo++;saveS();await DB.put('items',copy);items.push(copy);
+  closeEditor();setTimeout(()=>{openEditor(copy);toast('Kopi oprettet – ret det, der er anderledes')},300);
+}
+
+/* Del som annonce (iOS-delingsark: DBA, Facebook, Beskeder …) */
+async function shareItem(d){
+  const text=[d.name,d.size&&`Mål: ${d.size}`,d.notes&&`\n${d.notes}`,num(d.askPrice)&&`\nPris: ${kr(d.askPrice)}`].filter(Boolean).join('\n');
+  const files=[];
+  for(const p of d.photos.slice(0,6)){const blob=pendingPhotos[p.id]||(await DB.get('photos',p.id))?.blob;if(blob)files.push(new File([blob],`genfund-${d.no}-${files.length+1}.jpg`,{type:'image/jpeg'}))}
+  const copy=async()=>{try{await navigator.clipboard.writeText(text);toast('Annoncetekst kopieret')}catch{alert(text)}};
+  try{
+    if(files.length&&navigator.canShare?.({files}))await navigator.share({files,text});
+    else if(navigator.share)await navigator.share({text});
+    else await copy();
+  }catch(e){if(e.name!=='AbortError')await copy()}
+}
+
+/* ---------- Økonomi ---------- */
+const PERIODS={month:'Denne måned',last:'Sidste måned',year:'I år',y12:'Seneste 12 mdr.',all:'Alt'};
+function periodRange(p){
+  const t=today(),now=new Date();
+  if(p==='month')return[ym(t)+'-01',t];
+  if(p==='last')return[iso(new Date(now.getFullYear(),now.getMonth()-1,1)),iso(new Date(now.getFullYear(),now.getMonth(),0))];
+  if(p==='year')return[t.slice(0,4)+'-01-01',t];
+  if(p==='y12')return[iso(new Date(now.getFullYear()-1,now.getMonth(),now.getDate()+1)),t];
+  return['0000','9999'];
+}
+const inR=(d,[a,b])=>!!d&&d>=a&&d<=b;
+function lastMonths(n){const out=[],d=new Date();d.setDate(1);for(let k=0;k<n;k++){out.unshift(iso(d).slice(0,7));d.setMonth(d.getMonth()-1)}return out}
+const sum=(l,f)=>l.reduce((a,x)=>a+f(x),0);
+
+function renderEco(){
+  $('#periodChips').innerHTML=Object.entries(PERIODS).map(([k,v])=>`<button class="chip${period===k?' on':''}" data-p="${k}">${v}</button>`).join('');
+  $$('#periodChips .chip').forEach(b=>b.onclick=()=>{period=b.dataset.p;renderEco()});
+  if(!items.length&&!expenses.length){$('#eco').innerHTML=`<div class="empty"><div>📊</div>Her kommer statistikken, når de første genstande er registreret.</div>`;return}
+  const R=periodRange(period);
+  const sold=items.filter(i=>isSold(i)&&inR(i.soldDate,R));
+  const ev=cashEvents().filter(e=>inR(e.d,R));
+  const revenue=sum(sold,i=>num(i.soldPrice)),fees=sum(sold,i=>num(i.fees));
+  const soldCost=sum(sold,totalCost),itemProfit=sum(sold,profit);
+  const expP=sum(expenses.filter(e=>inR(e.date,R)),e=>num(e.amount));
+  const result=itemProfit-expP;
+  const spentBuy=-sum(ev.filter(e=>e.k==='buy'),e=>e.a),spentCost=-sum(ev.filter(e=>e.k==='cost'),e=>e.a),spentTotal=spentBuy+spentCost+expP;
+  const hours=sum(sold,i=>num(i.hours));
+  const avgDays=sold.length?sum(sold,ageDays)/sold.length:0;
+  const bought=items.filter(i=>inR(i.boughtDate,R)).length;
+
+  const active=items.filter(i=>!isSold(i)),priced=active.filter(i=>num(i.askPrice));
+  const stockCost=sum(active,totalCost),stockAsk=sum(priced,i=>num(i.askPrice)),stockPot=sum(priced,profit);
+  const cash=cashBalance(),budget=num(S.startBudget);
+  const allProfit=sum(items.filter(isSold),profit)-sum(expenses,e=>num(e.amount));
+  const goal=num(S.monthlyGoal),thisMonth=monthResult(ym(today()));
+  const rev12=sum(items.filter(i=>isSold(i)&&inR(i.soldDate,periodRange('y12'))),i=>num(i.soldPrice));
+
+  let h=`<div class="kpis">
+    <div class="card kpi big"><div class="k">Overskud · ${PERIODS[period].toLowerCase()}</div><div class="v ${result>=0?'good':'bad'}">${result>=0?'+':''}${kr(result)}</div>
+      <div class="s">Fortjeneste på solgte varer ${kr(itemProfit)} − øvrige udgifter ${kr(expP)}</div></div>
+    ${kpi('Omsætning',kr(revenue),`${sold.length} solgt${fees?` · gebyrer ${kr(fees)}`:''}`)}
+    ${kpi('Forbrug i alt',kr(spentTotal),`${bought} købt · indkøb ${kr(spentBuy)}`)}
+    ${kpi('Gns. fortjeneste',sold.length?kr(itemProfit/sold.length):'–','pr. solgt genstand')}
+    ${kpi('Avance',revenue?pct(itemProfit/revenue*100):'–',soldCost?`afkast ${pct(itemProfit/soldCost*100)} af kostpris`:'af salgspris')}
+    ${kpi('Gns. salgstid',sold.length?Math.round(avgDays)+' dage':'–','fra køb til salg')}
+    ${kpi('Timeløn',hours?kr(itemProfit/hours):'–',hours?`pr. time · ${krF.format(hours)} timer`:'udfyld "timer brugt"')}
+  </div>`;
+
+  h+=`<h2>Kasse og lager</h2><div class="kpis">
+    <div class="card kpi big"><div class="k">Kassebeholdning</div><div class="v ${cash>=0?'':'bad'}">${kr(cash)}</div>
+      <div class="s">${budget?`Startbudget ${kr(budget)} · ${cash>=budget?`<span class="good">${kr(cash-budget)} mere end startbudgettet</span>`:`${pct((budget-cash)/budget*100)} af budgettet er i brug`}`:'Intet startbudget angivet'}</div>
+      ${budget?`<div class="bar"><i style="width:${Math.max(0,Math.min(100,cash/budget*100))}%"></i></div>`:''}</div>
+    ${kpi('Bundet i lager',kr(stockCost),`${active.length} genstande til kostpris`)}
+    ${kpi('Forventet salgsværdi',kr(stockAsk),`mulig fortjeneste ${kr(stockPot)}`)}
+    ${kpi('Overskud siden start',`<span class="${allProfit>=0?'good':'bad'}">${kr(allProfit)}</span>`,`${items.filter(isSold).length} solgt i alt`)}
+    ${kpi('Tjent hjem',budget?pct(Math.max(0,allProfit)/budget*100):'–','af startbudgettet')}
+  </div>`;
+  if(!budget)h+=`<div class="tip">💡 Indtast et startbudget under <b>Mere</b> for at følge kassebeholdningen og hvor meget af budgettet der er tjent hjem.</div>`;
+
+  if(goal)h+=`<h2>Månedsmål</h2><div class="card"><div style="display:flex;justify-content:space-between"><b>${kr(thisMonth)}</b><span class="muted">mål ${kr(goal)}</span></div>
+    <div class="bar"><i style="width:${Math.max(0,Math.min(100,thisMonth/goal*100))}%"></i></div>
+    <div class="small muted" style="margin-top:6px">${thisMonth>=goal?'🎉 Målet er nået denne måned!':`Mangler ${kr(goal-thisMonth)} · ${daysLeftInMonth()} dage tilbage af måneden`}</div></div>`;
+
+  h+=`<h2>Måned for måned</h2><div class="card chart">${monthChart(lastMonths(12))}
+    <div class="legend"><span><i style="background:#9cc3a7"></i>Indtægt</span><span><i style="background:#e5b39e"></i>Forbrug</span><span><i style="background:var(--ink)"></i>Overskud</span></div></div>`;
+  h+=`<h2>Kassebeholdning over tid</h2><div class="card chart">${cashChart()}</div>`;
+
+  h+=breakdown('Pr. kategori',sold,i=>i.category||'Uden kategori');
+  h+=breakdown('Pr. salgskanal',sold,i=>i.channel||'Ukendt');
+  h+=breakdown('Pr. indkøbssted',sold,i=>i.source||'Ukendt');
+  const expG={};for(const e of expenses.filter(e=>inR(e.date,R)))expG[e.category]=(expG[e.category]||0)+num(e.amount);
+  if(spentTotal)h+=`<h2>Hvor gik pengene hen</h2><div class="card"><table>
+    <tr><td>Indkøb af varer</td><td>${kr(spentBuy)}</td></tr><tr><td>Istandsættelse</td><td>${kr(spentCost)}</td></tr>
+    ${Object.entries(expG).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${kr(v)}</td></tr>`).join('')}
+    <tr><td><b>I alt</b></td><td><b>${kr(spentTotal)}</b></td></tr></table></div>`;
+
+  const top=[...sold].sort((a,b)=>profit(b)-profit(a)).slice(0,5);
+  if(top.length)h+=`<h2>Bedste handler</h2><div class="card"><table><tr><th>Genstand</th><th>Kost</th><th>Solgt</th><th>Fortj.</th></tr>${top.map(i=>`<tr data-id="${i.id}"><td>${esc(i.name)}</td><td>${kr(totalCost(i))}</td><td>${kr(i.soldPrice)}</td><td class="${profit(i)>=0?'good':'bad'}">${kr(profit(i))}</td></tr>`).join('')}</table></div>`;
+
+  const slow=active.filter(i=>ageDays(i)>=S.oldDays).sort((a,b)=>ageDays(b)-ageDays(a)).slice(0,8);
+  if(slow.length)h+=`<h2>Står længe på lager</h2><div class="card"><table><tr><th>Genstand</th><th>Dage</th><th>Bundet</th></tr>${slow.map(i=>`<tr data-id="${i.id}"><td>${esc(i.name)}</td><td>${ageDays(i)}</td><td>${kr(totalCost(i))}</td></tr>`).join('')}</table>
+    <div class="small muted" style="margin-top:6px">Overvej at sætte prisen ned, prøve en anden salgskanal eller tage nye billeder.</div></div>`;
+
+  const lim=num(S.vatLimit);
+  if(lim)h+=`<h2>Omsætning seneste 12 mdr.</h2><div class="card"><div style="display:flex;justify-content:space-between"><b>${kr(rev12)}</b><span class="muted">grænse ${kr(lim)}</span></div>
+    <div class="bar"><i style="width:${Math.min(100,rev12/lim*100)}%;background:${rev12>lim*.8?'var(--warm)':'var(--pri)'}"></i></div>
+    <div class="small muted" style="margin-top:6px">Sælger man egne upcyclede varer som en virksomhed, skal man momsregistreres, når omsætningen overstiger ${kr(lim)} inden for 12 måneder, og overskuddet skal oplyses til Skat. Tjek altid de gældende regler på skat.dk.</div></div>`;
+
+  $('#eco').innerHTML=h;
+  $$('#eco tr[data-id]').forEach(r=>r.onclick=()=>openEditor(items.find(i=>i.id===r.dataset.id)));
+}
+const kpi=(k,v,s)=>`<div class="card kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s||''}</div></div>`;
+const daysLeftInMonth=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth()+1,0).getDate()-d.getDate()};
+const monthResult=m=>sum(items.filter(i=>isSold(i)&&ym(i.soldDate)===m),profit)-sum(expenses.filter(e=>ym(e.date)===m),e=>num(e.amount));
+function breakdown(title,sold,key){
+  if(!sold.length)return'';
+  const g={};for(const i of sold){const k=key(i);g[k]??={n:0,rev:0,p:0};g[k].n++;g[k].rev+=num(i.soldPrice);g[k].p+=profit(i)}
+  const rows=Object.entries(g).sort((a,b)=>b[1].p-a[1].p);
+  return `<h2>${title}</h2><div class="card"><table><tr><th></th><th>Solgt</th><th>Omsætn.</th><th>Fortj.</th><th>Avance</th></tr>${rows.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.n}</td><td>${kr(v.rev)}</td><td class="${v.p>=0?'good':'bad'}">${kr(v.p)}</td><td>${v.rev?pct(v.p/v.rev*100):'–'}</td></tr>`).join('')}</table></div>`;
+}
+const short=n=>Math.abs(n)>=1000?(n/1000).toFixed(Math.abs(n)>=10000?0:1).replace('.',',')+'k':String(Math.round(n));
+function monthChart(months){
+  const ev=cashEvents();
+  const data=months.map(m=>{const e=ev.filter(x=>ym(x.d)===m);return{m,inc:sum(e.filter(x=>x.a>0),x=>x.a),out:-sum(e.filter(x=>x.a<0),x=>x.a),res:monthResult(m)}});
+  const max=Math.max(1,...data.map(d=>Math.max(d.inc,d.out,d.res)));
+  const W=360,H=180,top=10,base=145,cw=W/months.length,sc=(base-top)/max,y=v=>base-Math.max(0,v)*sc;
+  let s=`<svg viewBox="0 0 ${W} ${H}" font-size="9" font-family="-apple-system,sans-serif"><line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="#e6dfd4"/>`;
+  data.forEach((d,n)=>{const x=n*cw;
+    s+=`<rect x="${x+cw*.12}" y="${y(d.inc)}" width="${cw*.36}" height="${base-y(d.inc)}" rx="2" fill="#9cc3a7"/>`;
+    s+=`<rect x="${x+cw*.52}" y="${y(d.out)}" width="${cw*.36}" height="${base-y(d.out)}" rx="2" fill="#e5b39e"/>`;
+    s+=`<text x="${x+cw/2}" y="${base+12}" text-anchor="middle" fill="#8a7f72">${MONTHS[+d.m.slice(5)-1]}</text>`;
+    if(d.res)s+=`<text x="${x+cw/2}" y="${base+25}" text-anchor="middle" font-weight="600" fill="${d.res>=0?'#3f8f5a':'#c0473b'}">${short(d.res)}</text>`;
+  });
+  s+=`<polyline points="${data.map((d,n)=>`${n*cw+cw/2},${y(d.res)}`).join(' ')}" fill="none" stroke="#2f2a26" stroke-width="1.5" stroke-linejoin="round"/>`;
+  data.forEach((d,n)=>{s+=`<circle cx="${n*cw+cw/2}" cy="${y(d.res)}" r="2.3" fill="${d.res<0?'#c0473b':'#2f2a26'}"/>`});
+  return s+'</svg>';
+}
+function cashChart(){
+  const ev=cashEvents().sort((a,b)=>a.d.localeCompare(b.d));
+  const start=[S.startDate,ev[0]?.d].filter(Boolean).sort()[0]||today();
+  let bal=num(S.startBudget);const pts=[[start,bal]];
+  for(const e of ev){bal+=e.a;pts.push([e.d,bal])}pts.push([today(),bal]);
+  const t0=new Date(start).getTime(),t1=Math.max(t0+864e5,new Date(today()).getTime());
+  const b=num(S.startBudget),vals=[...pts.map(p=>p[1]),b];
+  let mn=Math.min(...vals),mx=Math.max(...vals);const padV=Math.max(50,(mx-mn)*.12);mn-=padV;mx+=padV;
+  const W=360,H=150,pad=8,X=d=>(new Date(d).getTime()-t0)/(t1-t0)*(W-pad*2)+pad,Y=v=>H-22-(v-mn)/(mx-mn)*(H-30);
+  const path=pts.map(([d,v],n)=>n?`H${X(d).toFixed(1)}V${Y(v).toFixed(1)}`:`M${X(d).toFixed(1)},${Y(v).toFixed(1)}`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" font-size="9" font-family="-apple-system,sans-serif">
+    ${mn<0&&mx>0?`<line x1="${pad}" x2="${W-pad}" y1="${Y(0)}" y2="${Y(0)}" stroke="#c0473b" stroke-opacity=".35"/>`:''}
+    ${b?`<line x1="${pad}" x2="${W-pad}" y1="${Y(b)}" y2="${Y(b)}" stroke="#c9bfb1" stroke-dasharray="3 3"/><text x="${pad}" y="${Y(b)-4}" fill="#8a7f72">startbudget ${kr(b)}</text>`:''}
+    <path d="${path}" fill="none" stroke="#5b7f6a" stroke-width="2"/>
+    <text x="${pad}" y="${H-4}" fill="#8a7f72">${dkDate(start)}</text><text x="${W-pad}" y="${H-4}" text-anchor="end" fill="#8a7f72">i dag: ${kr(bal)}</text>
+  </svg>`;
+}
+
+/* ---------- Udgifter ---------- */
+function renderExp(){
+  if(!expenses.length){$('#expList').innerHTML=`<div class="empty"><div>🧾</div>Ingen udgifter endnu.<br>Tryk <b>+</b> for at tilføje fx værktøj eller standleje.</div>`;return}
+  const g={};for(const e of [...expenses].sort((a,b)=>b.date.localeCompare(a.date)))(g[ym(e.date)]??=[]).push(e);
+  $('#expList').innerHTML=Object.entries(g).map(([m,l])=>`<h2 style="display:flex;justify-content:space-between"><span>${ymLabel(m)}</span><span>${kr(sum(l,e=>num(e.amount)))}</span></h2>
+    <div class="card" style="padding:0 14px">${l.map((e,n)=>`<div class="exp" data-id="${e.id}" style="display:flex;justify-content:space-between;gap:10px;padding:11px 0;${n?'border-top:1px solid var(--line)':''}">
+      <div><div>${esc(e.text||e.category)}</div><div class="small muted">${esc(e.category)} · ${dkDate(e.date)}</div></div><b style="white-space:nowrap">${kr(e.amount)}</b></div>`).join('')}</div>`).join('');
+  $$('#expList .exp').forEach(el=>el.onclick=()=>editExpense(expenses.find(e=>e.id===el.dataset.id)));
+}
+function editExpense(e){
+  const x=e?{...e}:{id:uid(),date:today(),text:'',category:S.expCats[0]||'',amount:''};
+  openModal(`<h3>${e?'Ret udgift':'Ny udgift'}</h3>
+    <div class="field"><label>Beskrivelse</label><input id="x_text" value="${esc(x.text)}" placeholder="Fx slibepapir og kridtmaling"></div>
+    <div class="grid2 field"><div><label>Beløb (kr)</label><input id="x_amount" inputmode="decimal" value="${esc(x.amount)}"></div><div><label>Dato</label><input id="x_date" type="date" value="${esc(x.date)}"></div></div>
+    <div class="field"><label>Type</label><select id="x_cat">${opts(S.expCats,x.category)}</select></div>
+    <button class="btn pri" id="x_save" style="margin-top:14px">Gem</button>
+    ${e?'<button class="btn danger" id="x_del">Slet</button>':''}<button class="btn" id="x_cancel">Annuller</button>`);
+  $('#x_cancel').onclick=closeModal;
+  $('#x_save').onclick=async()=>{
+    Object.assign(x,{text:$('#x_text').value.trim(),amount:$('#x_amount').value,date:$('#x_date').value||today(),category:$('#x_cat').value});
+    if(!num(x.amount)){toast('Indtast et beløb');return}
+    await DB.put('expenses',x);const ix=expenses.findIndex(y=>y.id===x.id);if(ix>=0)expenses[ix]=x;else expenses.push(x);
+    closeModal();render();toast('Gemt ✓');
+  };
+  if(e)$('#x_del').onclick=async()=>{if(!confirm('Slet udgiften?'))return;await DB.del('expenses',x.id);expenses=expenses.filter(y=>y.id!==x.id);closeModal();render()};
+}
+function openModal(html){$('#sheet').innerHTML=html;$('#modal').classList.add('open')}
+function closeModal(){$('#modal').classList.remove('open');document.activeElement?.blur()}
+$('#modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
+
+/* ---------- Mere / indstillinger ---------- */
+function renderMore(){
+  $('#sBudget').value=S.startBudget||'';$('#sStart').value=S.startDate||'';$('#sGoal').value=S.monthlyGoal||'';
+  $('#sMargin').value=S.targetMargin;$('#sVat').value=S.vatLimit;$('#sOld').value=S.oldDays;
+  $('#sCats').value=S.categories.join('\n');$('#sChannels').value=S.channels.join('\n');$('#sSources').value=S.sources.join('\n');$('#sExpCats').value=S.expCats.join('\n');
+  const old=!S.lastBackup||days(S.lastBackup,today())>30;
+  $('#lastBackup').innerHTML=S.lastBackup?`Seneste sikkerhedskopi: <b class="${old?'bad':''}">${dkDate(S.lastBackup)}</b>`:(items.length?'<span class="bad">Der er endnu ikke taget en sikkerhedskopi.</span>':'');
+  $('#ver').textContent=VERSION;
+  const nPhotos=sum(items,i=>i.photos.length);
+  $('#storageInfo').textContent=`${items.length} genstande · ${nPhotos} billeder · ${expenses.length} udgifter`;
+  navigator.storage?.estimate?.().then(e=>{$('#storageInfo').textContent+=` · ${(e.usage/1048576).toFixed(1)} MB brugt`}).catch(()=>{});
+}
+const lines=v=>[...new Set(v.split('\n').map(s=>s.trim()).filter(Boolean))];
+$('#saveSettings').onclick=()=>{
+  Object.assign(S,{startBudget:num($('#sBudget').value),startDate:$('#sStart').value||today(),monthlyGoal:num($('#sGoal').value),
+    targetMargin:Math.min(95,Math.max(1,num($('#sMargin').value)||DEF.targetMargin)),vatLimit:num($('#sVat').value),oldDays:parseInt($('#sOld').value)||DEF.oldDays});
+  saveS();toast('Gemt ✓');renderMore();
+};
+$('#saveLists').onclick=()=>{
+  for(const [k,id] of [['categories','sCats'],['channels','sChannels'],['sources','sSources'],['expCats','sExpCats']]){const l=lines($('#'+id).value);S[k]=l.length?l:DEF[k]}
+  saveS();toast('Lister gemt ✓');renderMore();
+};
+
+const blobToData=b=>new Promise((r,j)=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=j;f.readAsDataURL(b)});
+async function saveFile(name,blob){
+  const file=new File([blob],name,{type:blob.type});
+  if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return true}catch(e){if(e.name==='AbortError')return false}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return true;
+}
+$('#exportJson').onclick=async()=>{
+  toast('Pakker sikkerhedskopi …');
+  const photos=await DB.all('photos');
+  const data={app:'genfund',version:1,exported:new Date().toISOString(),settings:S,items,expenses,
+    photos:await Promise.all(photos.map(async p=>({id:p.id,itemId:p.itemId,data:await blobToData(p.blob)})))};
+  const ok=await saveFile(`genfund-backup-${today()}.json`,new Blob([JSON.stringify(data)],{type:'application/json'}));
+  if(ok){S.lastBackup=today();saveS();renderMore()}
+};
+$('#importJson').onclick=()=>$('#importFile').click();
+$('#importFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const data=JSON.parse(await f.text());
+    if(data.app!=='genfund'||!Array.isArray(data.items))throw new Error('Filen er ikke en Genfund-sikkerhedskopi');
+    if(!confirm(`Indlæs ${data.items.length} genstande og ${(data.expenses||[]).length} udgifter fra ${dkDate(data.exported?.slice(0,10))}?\n\nDet nuværende indhold på telefonen bliver ERSTATTET.`))return;
+    toast('Indlæser …');
+    await Promise.all(['items','photos','expenses'].map(s=>DB.clear(s)));
+    for(const p of data.photos||[])await DB.put('photos',{id:p.id,itemId:p.itemId,blob:await (await fetch(p.data)).blob()});
+    for(const i of data.items)await DB.put('items',i);
+    for(const x of data.expenses||[])await DB.put('expenses',x);
+    S=Object.assign({},DEF,data.settings||{});saveS();
+    await loadAll();toast('Sikkerhedskopi indlæst ✓');show('items');
+  }catch(err){alert('Kunne ikke indlæse: '+err.message)}
+};
+$('#exportCsv').onclick=()=>{
+  const q=v=>{const s=String(v??'');return/[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+  const n=v=>num(v)?String(Math.round(num(v)*100)/100).replace('.',','):'';
+  const head=['Nr','Navn','Kategori','Status','Købsdato','Købt hvor','Købspris','Istandsættelse','Kostpris i alt','Timer','Udbudspris','Salgsdato','Solgt via','Salgspris','Gebyr/fragt','Fortjeneste'];
+  const rows=[...items].sort((a,b)=>a.no-b.no).map(i=>[i.no,i.name,i.category,STATUS[i.status].t,i.boughtDate,i.source,n(i.buyPrice),n(costSum(i)),n(totalCost(i)),n(i.hours),n(i.askPrice),i.soldDate,i.channel,n(i.soldPrice),n(i.fees),isSold(i)?n(profit(i))||'0':'']);
+  const exp=[[],['Udgifter'],['Dato','Beskrivelse','Type','Beløb'],...[...expenses].sort((a,b)=>a.date.localeCompare(b.date)).map(e=>[e.date,e.text,e.category,n(e.amount)])];
+  const csv='\ufeff'+[head,...rows,...exp].map(r=>r.map(q).join(';')).join('\r\n');
+  saveFile(`genfund-${today()}.csv`,new Blob([csv],{type:'text/csv'}));
+};
+$('#resetBtn').onclick=async()=>{
+  if(!confirm('Slet ALLE genstande, billeder og udgifter på denne telefon?'))return;
+  if(!confirm('Er du helt sikker? Tag evt. en sikkerhedskopi først.'))return;
+  await Promise.all(['items','photos','expenses'].map(s=>DB.clear(s)));S.nextNo=1;saveS();await loadAll();toast('Alt er slettet');render();
+};
+$('#demoBtn').onclick=async()=>{
+  if(items.length&&!confirm('Tilføj eksempeldata oven i det eksisterende?'))return;
+  const names=[['Teaktræs-kommode','Møbler'],['Messing-loftlampe','Lamper'],['Kähler-vase','Keramik & glas'],['Sæt af 6 glas','Keramik & glas'],['Rattanstol','Møbler'],['Vintage hørdug','Tekstiler'],['Bordlampe, malet salvie','Lamper'],['Skænk – kridtmalet','Møbler'],['Lædertaske','Tøj & tasker'],['Plakat i egeramme','Kunst & billeder'],['Dukkehus i træ','Børn & legetøj'],['Emaljegryde','Køkken'],['Puf, ombetrukket','Møbler'],['Lysestager i messing','Dekoration'],['Spejl med guldramme','Dekoration'],['Taburet','Møbler'],['Uldplaid','Tekstiler'],['Kaffestel','Køkken'],['Natbord','Møbler'],['Keramikskål','Keramik & glas']];
+  const rnd=(a,b)=>Math.round(a+Math.random()*(b-a)),pick=a=>a[Math.floor(Math.random()*a.length)];
+  const add=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return iso(x)};
+  const s0=add(today(),-300);
+  if(!num(S.startBudget)){S.startBudget=5000;S.startDate=s0}
+  for(const [nm,cat] of names){
+    const bd=add(s0,rnd(0,290)),buy=rnd(2,40)*10,big=cat==='Møbler';
+    const costs=Math.random()<.6?[{id:uid(),text:pick(['Kridtmaling','Slibepapir','Nye greb','Stof til betræk','Ny ledning','Voks']),amount:rnd(3,20)*10,date:add(bd,rnd(1,10))}]:[];
+    const cost=buy+sum(costs,c=>c.amount),ask=Math.ceil(cost*(big?2.6:2.2)/25)*25;
+    const soldAfter=rnd(5,90),sold=days(bd,today())>soldAfter&&Math.random()<.75;
+    const it={id:uid(),no:S.nextNo++,name:nm,category:cat,boughtDate:bd,source:pick(S.sources.slice(0,6)),buyPrice:buy,costs,hours:big?rnd(3,12):(rnd(0,2)||''),askPrice:ask,minPrice:'',
+      location:pick(['Garagen','Kælderen','Stuen','Skuret']),size:'',notes:'',photos:[],created:new Date().toISOString(),soldPrice:'',soldDate:'',channel:'',fees:''};
+    if(sold)Object.assign(it,{status:'solgt',soldDate:add(bd,soldAfter),soldPrice:Math.round(ask*(.8+Math.random()*.2)/5)*5,channel:pick(S.channels.slice(0,6)),fees:Math.random()<.3?rnd(2,6)*10:''});
+    else it.status=pick(['lager','istand','salg','salg','reserveret']);
+    await DB.put('items',it);items.push(it);
+  }
+  for(let k=0;k<8;k++){const x={id:uid(),date:add(s0,rnd(0,290)),text:pick(['Slibemaskine','Pensler','Standleje loppemarked','Benzin','Silkepapir og poser','Boost af annonce']),category:pick(S.expCats),amount:rnd(3,40)*10};await DB.put('expenses',x);expenses.push(x)}
+  saveS();toast('Eksempeldata indlæst');show('items');
+};
+
+/* ---------- Diverse ---------- */
+let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2200)}
+async function loadAll(){
+  [items,expenses]=await Promise.all([DB.all('items'),DB.all('expenses')]);
+  // Giv manglende felter en standardværdi, så ældre data altid kan læses
+  items.forEach(i=>{i.costs??=[];i.photos??=[];if(!STATUS[i.status])i.status='lager'});
+  const mx=items.reduce((a,i)=>Math.max(a,+i.no||0),0);if(S.nextNo<=mx){S.nextNo=mx+1;saveS()}
+}
+$('#updBtn').onclick=()=>location.reload();
+
+/* ---------- Start ---------- */
+(async()=>{
+  try{await DB.open();await loadAll()}catch(e){alert('Kunne ikke åbne lageret på telefonen: '+e)}
+  navigator.storage?.persist?.().catch(()=>{});
+  show('items');
+  if('serviceWorker'in navigator&&location.protocol.startsWith('http')){
+    navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='update-ready')$('#updBtn').style.display='block'});
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  }
+})();
+</script>
+</body>
+</html>
